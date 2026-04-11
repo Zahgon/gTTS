@@ -57,14 +57,7 @@ class RegexBuilder:
         self.regex = self._compile()
 
     def _compile(self):
-        alts = []
-        for arg in self.pattern_args:
-            arg = re.escape(arg)
-            alt = self.pattern_func(arg)
-            alts.append(alt)
-
-        pattern = "|".join(alts)
-        return re.compile(pattern, self.flags)
+        pass
 
     def __repr__(self):  # pragma: no cover
         return str(self.regex)
@@ -135,9 +128,7 @@ class PreProcessorRegex:
             applied.
 
         """
-        for regex in self.regexes:
-            text = regex.sub(self.repl, text)
-        return text
+        pass
 
     def __repr__(self):  # pragma: no cover
         subs_strs = []
@@ -182,7 +173,7 @@ class PreProcessorSub:
 
     def __init__(self, sub_pairs, ignore_case=True):
         def search_func(x):
-            return u"{}".format(x)
+            pass
 
         flags = re.I if ignore_case else 0
 
@@ -204,9 +195,7 @@ class PreProcessorSub:
             applied.
 
         """
-        for pp in self.pre_processors:
-            text = pp.run(text)
-        return text
+        pass
 
     def __repr__(self):  # pragma: no cover
         return ", ".join([str(pp) for pp in self.pre_processors])
@@ -301,12 +290,7 @@ class Tokenizer:
             )
 
     def _combine_regex(self):
-        alts = []
-        for func in self.regex_funcs:
-            alts.append(func())
-
-        pattern = "|".join(alt.pattern for alt in alts)
-        return re.compile(pattern, self.flags)
+        pass
 
     def run(self, text):
         """Tokenize `text`.
@@ -318,7 +302,7 @@ class Tokenizer:
             list: A list of strings (token) split according to the tokenizer cases.
 
         """
-        return self.total_regex.split(text)
+        pass
 
     def __repr__(self):  # pragma: no cover
         return str(self.total_regex) + " from: " + str(self.regex_funcs)

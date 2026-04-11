@@ -27,11 +27,7 @@ def tts_langs():
       present different dialects or accents.
 
     """
-    langs = dict()
-    langs.update(_main_langs())
-    langs.update(_extra_langs())
-    log.debug("langs: {}".format(langs))
-    return langs
+    pass
 
 
 def _extra_langs():
@@ -71,41 +67,4 @@ def _fallback_deprecated_lang(lang):
         ``en-gb`` returns ``en``.
 
     """
-
-    deprecated = {
-        # '<fallback>': [<list of deprecated langs>]
-        "en": [
-            "en-us",
-            "en-ca",
-            "en-uk",
-            "en-gb",
-            "en-au",
-            "en-gh",
-            "en-in",
-            "en-ie",
-            "en-nz",
-            "en-ng",
-            "en-ph",
-            "en-za",
-            "en-tz",
-        ],
-        "fr": ["fr-fr"],
-        "pt": ["pt-br", "pt-pt"],
-        "es": ["es-es", "es-us"],
-        "zh-CN": ["zh-cn"],
-        "zh-TW": ["zh-tw"],
-    }
-
-    for fallback_lang, deprecated_langs in deprecated.items():
-        if lang.lower() in deprecated_langs:
-            msg = (
-                "'{}' has been deprecated, falling back to '{}'. "
-                "This fallback will be removed in a future version."
-            ).format(lang, fallback_lang)
-
-            warn(msg, DeprecationWarning)
-            log.warning(msg)
-
-            return fallback_lang
-
-    return lang
+    pass

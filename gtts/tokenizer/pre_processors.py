@@ -10,11 +10,7 @@ def tone_marks(text):
     punctuation mark, make sure there's whitespace after.
 
     """
-    return PreProcessorRegex(
-        search_args=symbols.TONE_MARKS,
-        search_func=lambda x: u"(?<={})".format(x),
-        repl=" ",
-    ).run(text)
+    pass
 
 
 def end_of_line(text):
@@ -23,9 +19,7 @@ def end_of_line(text):
     Remove "<hyphen><newline>".
 
     """
-    return PreProcessorRegex(
-        search_args="-", search_func=lambda x: u"{}\n".format(x), repl=""
-    ).run(text)
+    pass
 
 
 def abbreviations(text):
@@ -42,14 +36,9 @@ def abbreviations(text):
         :class:`PreProcessorSub` pre-processor. Ex.: 'Esq.', 'Esquire'.
 
     """
-    return PreProcessorRegex(
-        search_args=symbols.ABBREVIATIONS,
-        search_func=lambda x: r"(?<={})(?=\.).".format(x),
-        repl="",
-        flags=re.IGNORECASE,
-    ).run(text)
+    pass
 
 
 def word_sub(text):
     """Word-for-word substitutions."""
-    return PreProcessorSub(sub_pairs=symbols.SUB_PAIRS).run(text)
+    pass

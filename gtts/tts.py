@@ -166,32 +166,7 @@ class gTTS:
 
     def _tokenize(self, text):
         # Pre-clean
-        text = text.strip()
-
-        # Apply pre-processors
-        for pp in self.pre_processor_funcs:
-            log.debug("pre-processing: %s", pp)
-            text = pp(text)
-
-        if len(text) <= self.GOOGLE_TTS_MAX_CHARS:
-            return _clean_tokens([text])
-
-        # Tokenize
-        log.debug("tokenizing: %s", self.tokenizer_func)
-        tokens = self.tokenizer_func(text)
-
-        # Clean
-        tokens = _clean_tokens(tokens)
-
-        # Minimize
-        min_tokens = []
-        for t in tokens:
-            min_tokens += _minimize(t, " ", self.GOOGLE_TTS_MAX_CHARS)
-
-        # Filter empty tokens, post-minimize
-        tokens = [t for t in min_tokens if t]
-
-        return tokens
+        pass
 
     def _prepare_requests(self):
         """Created the TTS API the request(s) without sending them.
@@ -199,42 +174,10 @@ class gTTS:
         Returns:
             list: ``requests.PreparedRequests_``. <https://2.python-requests.org/en/master/api/#requests.PreparedRequest>`_``.
         """
-        # TTS API URL
-        translate_url = _translate_url(
-            tld=self.tld, path="_/TranslateWebserverUi/data/batchexecute"
-        )
-
-        text_parts = self._tokenize(self.text)
-        log.debug("text_parts: %s", str(text_parts))
-        log.debug("text_parts: %i", len(text_parts))
-        assert text_parts, "No text to send to TTS API"
-
-        prepared_requests = []
-        for idx, part in enumerate(text_parts):
-            data = self._package_rpc(part)
-
-            log.debug("data-%i: %s", idx, data)
-
-            # Request
-            r = requests.Request(
-                method="POST",
-                url=translate_url,
-                data=data,
-                headers=self.GOOGLE_TTS_HEADERS,
-            )
-
-            # Prepare request
-            prepared_requests.append(r.prepare())
-
-        return prepared_requests
+        pass
 
     def _package_rpc(self, text):
-        parameter = [text, self.lang, self.speed, "null"]
-        escaped_parameter = json.dumps(parameter, separators=(",", ":"))
-
-        rpc = [[[self.GOOGLE_TTS_RPC, escaped_parameter, None, "generic"]]]
-        espaced_rpc = json.dumps(rpc, separators=(",", ":"))
-        return "f.req={}&".format(urllib.parse.quote(espaced_rpc))
+        pass
 
     def get_bodies(self):
         """Get TTS API request bodies(s) that would be sent to the TTS API.
@@ -242,7 +185,7 @@ class gTTS:
         Returns:
             list: A list of TTS API request bodies to make.
         """
-        return [pr.body for pr in self._prepare_requests()]
+        pass
 
     def stream(self):
         """Do the TTS API request(s) and stream bytes
@@ -251,54 +194,7 @@ class gTTS:
             :class:`gTTSError`: When there's an error with the API request.
 
         """
-        # When disabling ssl verify in requests (for proxies and firewalls),
-        # urllib3 prints an insecure warning on stdout. We disable that.
-        try:
-            requests.packages.urllib3.disable_warnings(
-                requests.packages.urllib3.exceptions.InsecureRequestWarning
-            )
-        except:
-            pass
-
-        prepared_requests = self._prepare_requests()
-        for idx, pr in enumerate(prepared_requests):
-            try:
-                with requests.Session() as s:
-                    # Send request
-                    r = s.send(
-                        request=pr,
-                        verify=False,
-                        proxies=urllib.request.getproxies(),
-                        timeout=self.timeout,
-                    )
-
-                log.debug("headers-%i: %s", idx, r.request.headers)
-                log.debug("url-%i: %s", idx, r.request.url)
-                log.debug("status-%i: %s", idx, r.status_code)
-
-                r.raise_for_status()
-            except requests.exceptions.HTTPError as e:  # pragma: no cover
-                # Request successful, bad response
-                log.debug(str(e))
-                raise gTTSError(tts=self, response=r)
-            except requests.exceptions.RequestException as e:  # pragma: no cover
-                # Request failed
-                log.debug(str(e))
-                raise gTTSError(tts=self)
-
-            # Write
-            for line in r.iter_lines(chunk_size=1024):
-                decoded_line = line.decode("utf-8")
-                if "jQ1olc" in decoded_line:
-                    audio_search = re.search(r'jQ1olc","\[\\"(.*)\\"]', decoded_line)
-                    if audio_search:
-                        as_bytes = audio_search.group(1).encode("ascii")
-                        yield base64.b64decode(as_bytes)
-                    else:
-                        # Request successful, good response,
-                        # no audio stream in response
-                        raise gTTSError(tts=self, response=r)
-            log.debug("part-%i created", idx)
+        pass
 
     def write_to_fp(self, fp):
         """Do the TTS API request(s) and write bytes to a file-like object.
@@ -311,15 +207,7 @@ class gTTS:
             TypeError: When ``fp`` is not a file-like object that takes bytes.
 
         """
-
-        try:
-            for idx, decoded in enumerate(self.stream()):
-                fp.write(decoded)
-                log.debug("part-%i written to %s", idx, fp)
-        except (AttributeError, TypeError) as e:
-            raise TypeError(
-                "'fp' is not a file-like object or it does not take bytes: %s" % str(e)
-            )
+        pass
 
     def save(self, savefile):
         """Do the TTS API request and write result to file.
@@ -331,10 +219,7 @@ class gTTS:
             :class:`gTTSError`: When there's an error with the API request.
 
         """
-        with open(str(savefile), "wb") as f:
-            self.write_to_fp(f)
-            f.flush()
-            log.debug("Saved to %s", savefile)
+        pass
 
 
 class gTTSError(Exception):
@@ -356,33 +241,4 @@ class gTTSError(Exception):
         information (e.g. http response) and observed behaviour
 
         """
-        cause = "Unknown"
-
-        if rsp is None:
-            premise = "Failed to connect"
-
-            if tts.tld != "com":
-                host = _translate_url(tld=tts.tld)
-                cause = "Host '{}' is not reachable".format(host)
-
-        else:
-            # rsp should be <requests.Response>
-            # http://docs.python-requests.org/en/master/api/
-            status = rsp.status_code
-            reason = rsp.reason
-
-            premise = "{:d} ({}) from TTS API".format(status, reason)
-
-            if status == 403:
-                cause = "Bad token or upstream API changes"
-            elif status == 404 and tts.tld != "com":
-                cause = "Unsupported tld '{}'".format(tts.tld)
-            elif status == 200 and not tts.lang_check:
-                cause = (
-                    "No audio stream in response. Unsupported language '%s'"
-                    % self.tts.lang
-                )
-            elif status >= 500:
-                cause = "Upstream API error. Try again later."
-
-        return "{}. Probable cause: {}".format(premise, cause)
+        pass

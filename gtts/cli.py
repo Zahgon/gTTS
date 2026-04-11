@@ -30,68 +30,28 @@ def validate_text(ctx, param, text):
     """Validation callback for the <text> argument.
     Ensures <text> (arg) and <file> (opt) are mutually exclusive
     """
-    if not text and "file" not in ctx.params:
-        # No <text> and no <file>
-        raise click.BadParameter("<text> or -f/--file <file> required")
-    if text and "file" in ctx.params:
-        # Both <text> and <file>
-        raise click.BadParameter("<text> and -f/--file <file> can't be used together")
-    return text
+    pass
 
 
 def validate_lang(ctx, param, lang):
     """Validation callback for the <lang> option.
     Ensures <lang> is a supported language unless the <nocheck> flag is set
     """
-    if ctx.params["nocheck"]:
-        return lang
-
-    # Fallback from deprecated language if needed
-    lang = _fallback_deprecated_lang(lang)
-
-    try:
-        if lang not in tts_langs():
-            raise click.UsageError(
-                "'%s' not in list of supported languages.\n"
-                "Use --all to list languages or "
-                "add --nocheck to disable language check." % lang
-            )
-        else:
-            # The language is valid.
-            # No need to let gTTS re-validate.
-            ctx.params["nocheck"] = True
-    except RuntimeError as e:
-        # Only case where the <nocheck> flag can be False
-        # Non-fatal. gTTS will try to re-validate.
-        log.debug(str(e), exc_info=True)
-
-    return lang
+    pass
 
 
 def print_languages(ctx, param, value):
     """Callback for <all> flag.
     Prints formatted sorted list of supported languages and exits
     """
-    if not value or ctx.resilient_parsing:
-        return
-
-    try:
-        langs = tts_langs()
-        langs_str_list = sorted("{}: {}".format(k, langs[k]) for k in langs)
-        click.echo("  " + "\n  ".join(langs_str_list))
-    except RuntimeError as e:  # pragma: no cover
-        log.debug(str(e), exc_info=True)
-        raise click.ClickException("Couldn't fetch language list.")
-    ctx.exit()
+    pass
 
 
 def set_debug(ctx, param, debug):
     """Callback for <debug> flag.
     Sets logger level to DEBUG
     """
-    if debug:
-        log.setLevel(logging.DEBUG)
-    return
+    pass
 
 
 @click.command(context_settings=CONTEXT_SETTINGS)
@@ -160,30 +120,4 @@ def tts_cli(text, file, output, slow, tld, lang, nocheck):
     """Read <text> to mp3 format using Google Translate's Text-to-Speech API
     (set <text> or --file <file> to - for standard input)
     """
-
-    # stdin for <text>
-    if text == "-":
-        text = click.get_text_stream("stdin").read()
-
-    # stdout (when no <output>)
-    if not output:
-        output = click.get_binary_stream("stdout")
-
-    # <file> input (stdin on '-' is handled by click.File)
-    if file:
-        try:
-            text = file.read()
-        except UnicodeDecodeError as e:  # pragma: no cover
-            log.debug(str(e), exc_info=True)
-            raise click.FileError(
-                file.name, "<file> must be encoded using '%s'." % sys_encoding()
-            )
-
-    # TTS
-    try:
-        tts = gTTS(text=text, lang=lang, slow=slow, tld=tld, lang_check=not nocheck)
-        tts.write_to_fp(output)
-    except (ValueError, AssertionError) as e:
-        raise click.UsageError(str(e))
-    except gTTSError as e:
-        raise click.ClickException(str(e))
+    pass
